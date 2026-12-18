@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0f766e">
+  <title>LocalShare</title>
+  <link rel="icon" id="favicon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+  <div class="splash" id="splash">
+    <div class="splash-mark" aria-hidden="true"></div>
+    <p id="splash-text">Opening LocalShare…</p>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="Places to share">
+      <header class="side-head">
+        <div class="brand">
+          <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name" id="brand-name">LocalShare</span>
+        </div>
+        <button class="icon-btn" id="btn-phone" type="button" title="Open on a phone" aria-label="Open on a phone"></button>
+        <button class="icon-btn" id="btn-settings" type="button" title="Settings" aria-label="Settings"></button>
+      </header>
+      <button class="me" id="btn-me" type="button" title="Change your name"></button>
+      <nav class="nav" id="nav"></nav>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="main-head" id="main-head"></header>
+      <div class="banner" id="banner" role="status" hidden></div>
+      <section class="feed" id="feed" tabindex="-1" aria-label="Shared items">
+        <div class="feed-inner" id="feed-inner"></div>
+      </section>
+      <button class="jump" id="btn-jump" type="button" hidden></button>
+      <section class="locked" id="locked" hidden></section>
+      <footer class="composer" id="composer">
+        <div class="composer-inner">
+          <div class="staged" id="staged" hidden></div>
+          <textarea id="text" rows="1" aria-label="Text to share" placeholder="Type a note or paste a link. Drop files anywhere."></textarea>
+          <div class="composer-bar">
+            <button class="btn ghost" id="btn-files" type="button"></button>
+            <button class="btn ghost" id="btn-folder" type="button"></button>
+            <span class="spacer"></span>
+            <label class="expiry" title="How long this stays on the server">
+              <span class="expiry-label">Keep for</span>
+              <select id="expiry"></select>
+            </label>
+            <button class="btn primary" id="btn-send" type="button"></button>
+          </div>
+        </div>
+        <input type="file" id="pick-files" multiple hidden>
+        <input type="file" id="pick-folder" webkitdirectory hidden>
+      </footer>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-card">
+      <div class="drop-icon" id="drop-icon" aria-hidden="true"></div>
+      <p id="drop-text">Drop to share</p>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <noscript><p class="noscript">LocalShare needs JavaScript. Please turn it on in your browser.</p></noscript>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

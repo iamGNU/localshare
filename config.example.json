@@ -1,0 +1,8 @@
+{
+  "appName": "LocalShare",
+  "port": 8080,
+  "dataDir": "data",
+  "maxFileSizeMB": 2048,
+  "minFreeDiskMB": 1024,
+  "maxFilesPerShare": 1000
+}

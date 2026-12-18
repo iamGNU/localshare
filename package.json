@@ -1,0 +1,22 @@
+{
+  "name": "localshare",
+  "version": "1.0.0",
+  "description": "No-login file sharing for everyone on the same office network",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "admin": "node server/cli.js",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.3",
+    "yazl": "^3.3.1"
+  }
+}

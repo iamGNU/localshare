@@ -1,0 +1,64 @@
+/** Everything the page knows. Modules change it and then emit an event. */
+export const state = {
+  app: null, // { name, version, maxFileSize, maxFilesPerShare, expiryOptions, lanUrls }
+  me: null, // this device
+  devices: new Map(), // id -> { id, name, color, kind, online, lastSeen }
+  rooms: new Map(), // id -> { id, name, locked, joined, mine, createdAt }
+  channels: new Map(), // key -> { unread, lastSeq, lastAt }
+  feeds: new Map(), // key -> { items: [], hasMore, loaded }
+  current: 'office', // channel key: "office", "room:<id>" or "dm:<device id>"
+  outgoing: [], // uploads in progress
+};
+
+const handlers = new Map();
+
+export function on(name, handler) {
+  if (!handlers.has(name)) handlers.set(name, new Set());
+  handlers.get(name).add(handler);
+}
+
+export function emit(name, detail) {
+  for (const handler of handlers.get(name) ?? []) {
+    try {
+      handler(detail);
+    } catch (err) {
+      console.error(`Handler for "${name}" failed`, err);
+    }
+  }
+}
+
+/** What a channel key refers to, or null if it no longer exists. */
+export function channelInfo(key) {
+  if (key === 'office') return { type: 'office', title: 'Office board' };
+  if (key?.startsWith('room:')) {
+    const room = state.rooms.get(key.slice(5));
+    return room ? { type: 'room', title: room.name, room } : null;
+  }
+  if (key?.startsWith('dm:')) {
+    const person = state.devices.get(key.slice(3));
+    return person && person.id !== state.me.id ? { type: 'dm', title: person.name, person } : null;
+  }
+  return null;
+}
+
+export function personName(id, fallback = 'Someone') {
+  return state.devices.get(id)?.name ?? fallback;
+}
+
+export function totalUnread() {
+  let total = 0;
+  for (const [key, channel] of state.channels) {
+    if (channelInfo(key)) total += channel.unread;
+  }
+  return total;
+}
+
+export function unreadOf(key) {
+  return state.channels.get(key)?.unread ?? 0;
+}
+
+/** Forget everything cached about a channel (its room or person is gone). */
+export function dropChannel(key) {
+  state.channels.delete(key);
+  state.feeds.delete(key);
+}
