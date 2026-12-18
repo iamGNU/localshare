@@ -1,164 +1,277 @@
 # LocalShare
 
-File sharing for an office where everyone is on the same network. One machine
-runs LocalShare; everyone else opens its address in a browser. Nobody logs in
-and nobody installs anything.
+Share files with everyone on the same office network, with no login.
 
-- **Office board**: a shared feed everyone can see.
-- **Team rooms**: separate feeds, optionally locked with a PIN.
-- **Send to a person**: private between two devices. The file waits on the
-  server if the other person is away.
-- Files up to 2 GB, folders (downloaded as a zip), text and links, pasted
-  screenshots, previews for pictures, PDFs, video, audio and text.
-- Each share expires after 1 hour, 1 day, 7 days, or never. The sender picks.
+One computer runs LocalShare. Everyone else opens its address in a browser on a
+laptop or phone. Nobody creates an account and nobody installs anything.
 
-## Start it
+## What you can do with it
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+- **Office board**: drop a file and the whole office can see it.
+- **Team rooms**: a separate space per team, with an optional PIN.
+- **Send to a person**: private between two devices. If the other person is
+  away, the file waits for them.
+- **More than files**: text, links, pasted screenshots and whole folders.
+- **Previews**: pictures, PDFs, video, audio and text open in the page.
+- **Expiry**: the sender chooses 1 hour, 1 day, 7 days, or keep until deleted.
+- **Size**: up to 2 GB per file.
+
+---
+
+## Set it up
+
+Do these steps once, on the computer that will run LocalShare.
+
+### Step 1. Install Node.js
+
+Install [Node.js](https://nodejs.org) version 20 or newer. To check what you
+have:
 
 ```sh
+node --version
+```
+
+### Step 2. Get LocalShare
+
+```sh
+git clone https://github.com/iamGNU/localshare.git
+cd localshare
 npm install
+```
+
+### Step 3. Start it
+
+```sh
 npm start
 ```
 
-The terminal prints the address to share, for example `http://192.168.1.10:8080`,
-and a QR code for phones. Press Ctrl+C to stop.
+The terminal shows the address to share and a QR code:
 
-Everything LocalShare stores is in the `data/` folder: uploaded files in
-`data/files/` and everything else in `data/db.json`. Back up or move that
-folder to keep the shared files.
+```
+  LocalShare is running.
 
-## Before you tell the office
-
-1. **Open the address from a phone** on the office wifi. If the page does not
-   load, check the two points below.
-2. **Firewall**: the machine must accept connections on the port.
-   - Linux with ufw: `sudo ufw allow 8080/tcp`
-   - Windows: allow Node.js when Windows asks on first start.
-   - macOS: allow incoming connections when macOS asks.
-3. **Wifi isolation**: some routers stop wifi devices from reaching each other
-   ("client isolation" or "AP isolation"). It must be off for LocalShare to work.
-4. **Keep the address stable**: reserve the machine's IP address in the router
-   (often called "DHCP reservation"). Otherwise the address can change after a
-   restart, and so does everyone's bookmark.
-
-## How people are recognised
-
-A device gets a random name such as "Blue Fox" on its first visit and can change
-it by clicking the name. The browser keeps a cookie, so the same browser is the
-same person next time. Two things follow from that:
-
-- A phone and a laptop are two separate entries, even for the same person.
-- Clearing the browser's cookies, or using a private window, makes a new entry.
-  Rooms unlocked earlier need their PIN again.
-
-A device that stays away for 60 days is forgotten, together with its private
-conversations.
-
-## Alerts
-
-When something arrives, the page shows a pop-up, counts unread items in the tab
-title, and can play a sound (Settings, top left). This only works while the page
-is open in a tab. Real desktop notifications need an `https://` address, which a
-plain office address is not. If you put LocalShare behind an HTTPS reverse
-proxy, Settings offers a button to turn them on.
-
-## Settings
-
-Copy `config.example.json` to `config.json` and change what you need:
-
-| Setting            | Default      | Meaning                                                     |
-| ------------------ | ------------ | ----------------------------------------------------------- |
-| `port`             | `8080`       | Port to listen on.                                          |
-| `dataDir`          | `data`       | Where files and `db.json` are kept.                         |
-| `maxFileSizeMB`    | `2048`       | Largest single file.                                        |
-| `minFreeDiskMB`    | `1024`       | Uploads are refused when free disk space would drop below this. |
-| `maxFilesPerShare` | `1000`       | Most files in one share (matters for folders).              |
-| `appName`          | `LocalShare` | Name shown in the page.                                     |
-
-The environment variables `PORT`, `HOST` and `DATA_DIR` override the file, for
-example `PORT=9000 npm start`.
-
-## Admin tool
-
-There is no admin page. Whoever runs the server manages it from a terminal on
-that machine, while the server is running:
-
-```sh
-npm run admin -- usage              # disk use and counts
-npm run admin -- list               # everything shared, largest first
-npm run admin -- delete <item id>   # delete one share
-npm run admin -- purge 30           # delete everything older than 30 days
-npm run admin -- rooms              # list team rooms
-npm run admin -- delete-room <id>   # delete a room and its contents
+  Everyone on the same network can open:
+    http://192.168.1.10:8080
 ```
 
-Shares set to "Until deleted" never expire, so check `usage` now and then.
-Senders can delete their own shares, and a room's creator can delete the room.
+Leave this window open. Press Ctrl+C to stop LocalShare.
+
+### Step 4. Open it on this computer
+
+Open the address from Step 3 in a browser. You get a random name such as
+"Blue Fox". Click the name to type your own.
+
+### Step 5. Open it on a phone
+
+Connect a phone to the same wifi and scan the QR code, or type the address.
+
+If the page loads, the setup works. If it does not, go to
+[If it does not work](#if-it-does-not-work).
+
+### Step 6. Tell the office
+
+Send everyone the address and ask them to bookmark it. In the page, the QR
+button at the top left shows the address and code again.
+
+---
+
+## Checklist before you rely on it
+
+- [ ] **The address stays the same.** Reserve this computer's IP address in your
+      router (often called "DHCP reservation"). Otherwise the address can change
+      after a restart, and everyone's bookmark breaks.
+- [ ] **The computer stays on.** LocalShare only works while it is running. See
+      [Start automatically](#start-automatically).
+- [ ] **There is enough disk space.** Shared files are stored in the `data/`
+      folder on this computer.
+- [ ] **Everyone knows the limits.** Read
+      [What it does not protect against](#what-it-does-not-protect-against).
+
+---
+
+## How to share
+
+1. Pick where to share, in the list on the left: the Office board, a team room,
+   or a person.
+2. Add what you want to share. Any of these works:
+   - drag files or a folder onto the page
+   - click **Files** or **Folder**
+   - press Ctrl+V to paste a screenshot or copied text
+   - type a note or a link
+3. Choose how long to keep it, next to the Send button.
+4. Click **Send**, or press Enter.
+
+The other person sees it at once if the page is open. If not, it is waiting for
+them the next time they open it.
+
+### Make a team room
+
+1. Click **+** next to "Team rooms".
+2. Type a name.
+3. To lock the room, type a PIN of at least 4 characters. Leave it empty for a
+   room anyone can open.
+4. Give the PIN to your team. Each person enters it once per device.
+
+---
+
+## If it does not work
+
+| Problem | What to do |
+| --- | --- |
+| The page does not load on other devices | Check the firewall on the computer that runs LocalShare. Linux with ufw: `sudo ufw allow 8080/tcp`. Windows and macOS: click "Allow" when the system asks on first start. |
+| Still does not load | Your wifi may block devices from reaching each other ("client isolation" or "AP isolation"). Turn that off in the router settings. |
+| "Port 8080 is already in use" | Start on another port: `PORT=8081 npm start` |
+| The address changed | The computer got a new IP address. Reserve its address in the router. |
+| I show up twice in the People list | Each browser is a separate entry, so your phone and laptop are two. This is expected. |
+| My name and rooms are gone | Cookies were cleared, or you used a private window. Type your name and the room PINs again. |
+| No alert when a file arrives | Alerts only work while the LocalShare tab is open. Keep it as a pinned tab. |
+
+---
+
+## Good to know
+
+**How people are recognised.** There are no accounts. The browser keeps a
+cookie, so the same browser is the same person next time. A device that stays
+away for 60 days is forgotten, together with its private conversations.
+
+**Alerts.** When something arrives, the page shows a pop-up, counts unread items
+in the tab title, and can play a sound. Change the sound in Settings (the
+sliders button at the top left). Real desktop notifications need an `https://`
+address, which a plain office address is not. If you put LocalShare behind an
+HTTPS reverse proxy, Settings shows a button to turn them on.
+
+**Where files are kept.** Everything is in the `data/` folder: uploaded files in
+`data/files/` and everything else in `data/db.json`. Copy that folder to back
+up or move LocalShare.
+
+---
+
+## Change the settings
+
+1. Copy `config.example.json` to `config.json`.
+2. Change what you need.
+3. Restart LocalShare.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `port` | `8080` | Port to listen on. |
+| `dataDir` | `data` | Where files and `db.json` are kept. |
+| `maxFileSizeMB` | `2048` | Largest single file. |
+| `minFreeDiskMB` | `1024` | Uploads are refused when free disk space would drop below this. |
+| `maxFilesPerShare` | `1000` | Most files in one share. This matters for folders. |
+| `appName` | `LocalShare` | Name shown in the page. |
+
+You can also set `PORT`, `HOST` and `DATA_DIR` when starting, for example
+`PORT=9000 npm start`. These win over `config.json`.
+
+---
+
+## Manage it
+
+There is no admin page. Run these in a second terminal on the same computer,
+while LocalShare is running:
+
+| Command | What it does |
+| --- | --- |
+| `npm run admin -- usage` | Show disk use and counts. |
+| `npm run admin -- list` | List everything shared, largest first. |
+| `npm run admin -- delete <item id>` | Delete one share. |
+| `npm run admin -- purge 30` | Delete everything older than 30 days. |
+| `npm run admin -- rooms` | List team rooms. |
+| `npm run admin -- delete-room <id>` | Delete a room and everything in it. |
+
+Shares set to "Until deleted" never expire, so run `usage` now and then.
+
+People can also clean up themselves: a sender can delete their own shares, and
+whoever created a room can delete it.
+
+---
 
 ## Start automatically
 
-These are not tested on every system; adjust the paths.
+These examples are not tested on every system. Change the paths to match yours.
 
-**Linux (systemd).** Save as `/etc/systemd/system/localshare.service`, then run
-`sudo systemctl enable --now localshare`:
+### Linux
 
-```ini
-[Unit]
-Description=LocalShare
-After=network-online.target
-Wants=network-online.target
+1. Save this as `/etc/systemd/system/localshare.service`:
 
-[Service]
-User=YOUR_USER
-WorkingDirectory=/path/to/localshare
-ExecStart=/usr/bin/node server/index.js
-Restart=on-failure
+   ```ini
+   [Unit]
+   Description=LocalShare
+   After=network-online.target
+   Wants=network-online.target
 
-[Install]
-WantedBy=multi-user.target
-```
+   [Service]
+   User=YOUR_USER
+   WorkingDirectory=/path/to/localshare
+   ExecStart=/usr/bin/node server/index.js
+   Restart=on-failure
 
-**Windows.** In Task Scheduler, create a task that runs "At startup", with the
-program `node`, the argument `server\index.js`, and "Start in" set to the
-LocalShare folder.
+   [Install]
+   WantedBy=multi-user.target
+   ```
 
-**macOS.** Add a login item that runs `npm start` in the LocalShare folder, or
-use a process manager such as `pm2`.
+2. Turn it on:
+
+   ```sh
+   sudo systemctl enable --now localshare
+   ```
+
+### Windows
+
+1. Open Task Scheduler and create a task.
+2. Set the trigger to "At startup".
+3. Set the program to `node` and the argument to `server\index.js`.
+4. Set "Start in" to the LocalShare folder.
+
+### macOS
+
+Add a login item that runs `npm start` in the LocalShare folder, or use a
+process manager such as `pm2`.
+
+---
 
 ## What it does not protect against
 
-LocalShare is built for a network where the people on it are trusted.
+LocalShare is made for a network where the people on it are trusted.
 
-- Traffic is plain HTTP, so someone on the same network with the right tools
-  could read it. Do not use it for confidential documents.
-- Anyone on the network can open the Office board and any room without a PIN.
-- A room PIN keeps a room out of sight in LocalShare. It is not encryption.
-- Anyone can pick any display name.
+- **Traffic is not encrypted.** It is plain HTTP, so someone on the same network
+  with the right tools could read it. Do not use it for confidential documents.
+- **The Office board is open.** Anyone on the network can see it, and any room
+  without a PIN.
+- **A PIN is not encryption.** It keeps a room out of sight in LocalShare only.
+- **Names are not checked.** Anyone can pick any display name.
 
-Uploaded files can never run as part of the LocalShare page: web pages and
-scripts are shown as plain text or downloaded, never executed.
+One thing it does guard against: uploaded files can never run as part of the
+LocalShare page. Web pages and scripts are shown as plain text or downloaded,
+never executed.
 
-## Tests
+---
+
+## For developers
+
+Run the tests:
 
 ```sh
 npm test
 ```
 
 This starts a private copy of the server on a spare port with a temporary data
-folder and checks sharing, privacy between people, PIN rooms, expiry, uploads
+folder. It checks sharing, privacy between people, PIN rooms, expiry, uploads
 that are cut off, and restarts.
 
-## Layout
+Where things are:
 
-```
-server/index.js     starts the server and prints the address
-server/app.js       every route, the upload and download logic, clean-up
-server/store.js     state in memory, saved to data/db.json
-server/hub.js       live updates over WebSocket
-server/channels.js  who may see which feed
-server/files.js     file names, types and previews
-server/cli.js       the admin tool
-public/             the page: plain HTML, CSS and JavaScript, no build step
-test/               server tests
-```
+| Path | What it holds |
+| --- | --- |
+| `server/index.js` | Starts the server and prints the address. |
+| `server/app.js` | Every route, upload and download logic, clean-up. |
+| `server/store.js` | State in memory, saved to `data/db.json`. |
+| `server/hub.js` | Live updates over WebSocket. |
+| `server/channels.js` | Who may see which feed. |
+| `server/files.js` | File names, types and previews. |
+| `server/cli.js` | The admin tool. |
+| `public/` | The page: plain HTML, CSS and JavaScript, no build step. |
+| `test/` | Server tests. |
+
+The page has no build step. Edit a file in `public/` and reload the browser.
