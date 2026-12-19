@@ -117,9 +117,20 @@ export function renameDialog() {
   });
 }
 
+/** A room name to start from, such as "Akash's room", that no visible room has yet. */
+function suggestRoomName() {
+  const taken = new Set([...state.rooms.values()].map((room) => room.name.trim().toLowerCase()));
+  const base = `${state.me.name}'s room`;
+  for (let n = 1; ; n += 1) {
+    const candidate = n === 1 ? base : `${base} ${n}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+}
+
 export function newRoomDialog() {
   const name = h('input.input', {
     type: 'text',
+    value: suggestRoomName(), // selected when the dialog opens, so typing replaces it
     maxLength: 40,
     required: true,
     autocomplete: 'off',
