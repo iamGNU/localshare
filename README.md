@@ -209,6 +209,8 @@ while LocalShare is running:
 | `npm run admin -- purge 30` | Delete everything older than 30 days. |
 | `npm run admin -- rooms` | List team rooms. |
 | `npm run admin -- delete-room <id>` | Delete a room and everything in it. |
+| `npm run admin -- people` | List everyone the server remembers. |
+| `npm run admin -- delete-person <id>` | Forget a person and their private conversations. Use it for duplicate entries. |
 
 Shares set to "Until deleted" never expire, so run `usage` now and then.
 

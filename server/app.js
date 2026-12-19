@@ -789,6 +789,26 @@ export function createApp(overrides = {}) {
     res.json({ ok: true });
   });
 
+  app.get('/api/admin/people', adminOnly, (_req, res) => {
+    res.json({
+      people: [...store.devices.values()].map((device) => ({
+        id: device.id,
+        name: device.name,
+        kind: device.kind,
+        online: hub.isOnline(device.id),
+        createdAt: device.createdAt,
+        lastSeen: device.lastSeen,
+      })),
+    });
+  });
+
+  app.delete('/api/admin/people/:id', adminOnly, (req, res) => {
+    const device = store.devices.get(req.params.id);
+    if (!device) throw new HttpError(404, 'No person has that id.');
+    forgetDevice(device);
+    res.json({ ok: true });
+  });
+
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found.')));
 
   // --- the page itself

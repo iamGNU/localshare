@@ -15,6 +15,8 @@ LocalShare admin tool. The server must be running.
   npm run admin -- purge <days>       Delete everything older than <days> days
   npm run admin -- rooms              List team rooms
   npm run admin -- delete-room <id>   Delete a room and everything in it
+  npm run admin -- people             List everyone the server remembers
+  npm run admin -- delete-person <id> Forget a person and their private conversations
 `;
 
 const config = loadConfig();
@@ -129,6 +131,28 @@ switch (command) {
     }
     await call('DELETE', `/rooms/${encodeURIComponent(arg)}`);
     console.log('Room deleted.');
+    break;
+  }
+  case 'people': {
+    const { people } = await call('GET', '/people');
+    people.sort((a, b) => b.lastSeen - a.lastSeen);
+    table(people, [
+      { title: 'ID', value: (p) => p.id },
+      { title: 'Name', value: (p) => p.name },
+      { title: 'Device', value: (p) => p.kind },
+      { title: 'Online', value: (p) => (p.online ? 'yes' : 'no') },
+      { title: 'First visit', value: (p) => when(p.createdAt) },
+      { title: 'Last seen', value: (p) => when(p.lastSeen) },
+    ]);
+    break;
+  }
+  case 'delete-person': {
+    if (!arg) {
+      console.error('Give the person id, as shown by:  npm run admin -- people');
+      process.exit(1);
+    }
+    await call('DELETE', `/people/${encodeURIComponent(arg)}`);
+    console.log('Person removed. If their browser opens LocalShare again, they start as a new person.');
     break;
   }
   default:

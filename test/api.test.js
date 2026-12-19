@@ -705,6 +705,33 @@ test('the admin tools need the token from the data folder', async () => {
   assert.equal(instance.store.items.has(done.body.item.id), false);
 });
 
+test('the admin can list people and remove one, with their private files', async () => {
+  const headers = { 'x-admin-token': fs.readFileSync(path.join(dataDir, 'admin-token'), 'utf8') };
+  assert.equal((await fetch(`${base}/api/admin/people`)).status, 404, 'hidden without the token');
+
+  const [keeper, duplicate] = [await newClient(), await newClient()];
+  const sent = await duplicate.upload(`dm:${keeper.me.id}`, [{ name: 'old.txt', data: Buffer.from('old') }]);
+  const fileId = sent.body.item.files[0].id;
+  const board = await duplicate.upload('office', [{ name: 'stays.txt', data: Buffer.from('stays') }]);
+  assert.ok(fileExists(fileId));
+
+  const { people } = await (await fetch(`${base}/api/admin/people`, { headers })).json();
+  assert.ok(people.some((p) => p.id === duplicate.me.id && p.name === duplicate.me.name && p.online === false));
+
+  const gone = await fetch(`${base}/api/admin/people/${duplicate.me.id}`, { method: 'DELETE', headers });
+  assert.equal(gone.status, 200);
+  assert.equal(instance.store.devices.has(duplicate.me.id), false);
+  await waitUntil(() => !fileExists(fileId));
+  assert.ok(instance.store.items.has(board.body.item.id), 'what they put on the office board stays');
+  const removedId = duplicate.me.id;
+  assert.ok(!(await keeper.boot()).devices.some((d) => d.id === removedId));
+  const oldId = duplicate.me.id;
+  assert.notEqual((await duplicate.boot()).me.id, oldId, 'their browser comes back as a new person');
+
+  const again = await fetch(`${base}/api/admin/people/${oldId}`, { method: 'DELETE', headers });
+  assert.equal(again.status, 404);
+});
+
 test('the page is served with a policy that blocks outside content', async () => {
   const res = await fetch(`${base}/`);
   assert.equal(res.status, 200);
