@@ -55,7 +55,12 @@ export async function lanAddresses() {
   return [...new Set(found.map((entry) => entry.address))];
 }
 
-export async function lanUrls(port) {
+/**
+ * Addresses to hand out, best first. `name` is the announced local name
+ * (for example "localshare.local"), if there is one.
+ */
+export async function lanUrls(port, name = null) {
   const suffix = port === 80 ? '' : `:${port}`;
-  return (await lanAddresses()).map((address) => `http://${address}${suffix}`);
+  const urls = (await lanAddresses()).map((address) => `http://${address}${suffix}`);
+  return name && urls.length ? [`http://${name}${suffix}`, ...urls] : urls;
 }

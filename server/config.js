@@ -14,6 +14,7 @@ const DEFAULTS = {
   maxFileSizeMB: 2048,
   minFreeDiskMB: 1024,
   maxFilesPerShare: 1000,
+  localName: 'localshare', // answers to http://localshare.local; '' turns this off
 };
 
 /**
@@ -46,8 +47,14 @@ export function loadConfig(overrides = {}) {
     if (!(Number(raw[key]) >= 0)) throw new Error(`Invalid ${key}: ${raw[key]}`);
   }
 
+  const localName = String(raw.localName ?? '').trim().toLowerCase().replace(/\.local$/, '');
+  if (localName && !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(localName)) {
+    throw new Error(`Invalid localName "${raw.localName}": use letters, digits and hyphens only.`);
+  }
+
   return {
     appName: String(raw.appName),
+    localName,
     port,
     host: String(raw.host),
     dataDir: path.resolve(ROOT, String(raw.dataDir)),

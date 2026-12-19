@@ -51,8 +51,12 @@ The terminal shows the address to share and a QR code:
   LocalShare is running.
 
   Everyone on the same network can open:
+    http://localshare.local:8080
     http://192.168.1.10:8080
 ```
+
+Both addresses open the same page. The first is a name that stays the same. The
+second is this computer's numeric address, which can change after a restart.
 
 Leave this window open. Press Ctrl+C to stop LocalShare.
 
@@ -77,9 +81,10 @@ button at the top left shows the address and code again.
 
 ## Checklist before you rely on it
 
-- [ ] **The address stays the same.** Reserve this computer's IP address in your
-      router (often called "DHCP reservation"). Otherwise the address can change
-      after a restart, and everyone's bookmark breaks.
+- [ ] **Everyone bookmarks the name.** `http://localshare.local:8080` keeps
+      working when this computer's numeric address changes. For devices that
+      cannot open the name, reserve this computer's IP address in your router
+      (often called "DHCP reservation") so the numeric address stays the same too.
 - [ ] **The computer stays on.** LocalShare only works while it is running. See
       [Start automatically](#start-automatically).
 - [ ] **There is enough disk space.** Shared files are stored in the `data/`
@@ -121,7 +126,8 @@ them the next time they open it.
 | The page does not load on other devices | Check the firewall on the computer that runs LocalShare. Linux with ufw: `sudo ufw allow 8080/tcp`. Windows and macOS: click "Allow" when the system asks on first start. |
 | Still does not load | Your wifi may block devices from reaching each other ("client isolation" or "AP isolation"). Turn that off in the router settings. |
 | "Port 8080 is already in use" | Start on another port: `PORT=8081 npm start` |
-| The address changed | The computer got a new IP address. Reserve its address in the router. |
+| `localshare.local` does not open on one device | Some devices cannot look up `.local` names, mostly Android phones older than Android 12. Use the numeric address on that device. |
+| The numeric address changed | The computer got a new IP address. Use the `localshare.local` name, or reserve the address in the router. |
 | I show up twice in the People list | Each browser is a separate entry, so your phone and laptop are two. This is expected. |
 | My name and rooms are gone | Cookies were cleared, or you used a private window. Type your name and the room PINs again. |
 | No alert when a file arrives | Alerts only work while the LocalShare tab is open. Keep it as a pinned tab. |
@@ -160,9 +166,33 @@ up or move LocalShare.
 | `minFreeDiskMB` | `1024` | Uploads are refused when free disk space would drop below this. |
 | `maxFilesPerShare` | `1000` | Most files in one share. This matters for folders. |
 | `appName` | `LocalShare` | Name shown in the page. |
+| `localName` | `localshare` | The page answers to `http://<localName>.local`. Set it to `""` to turn this off. |
 
 You can also set `PORT`, `HOST` and `DATA_DIR` when starting, for example
 `PORT=9000 npm start`. These win over `config.json`.
+
+### A shorter address
+
+**The name.** LocalShare announces itself on the network as `localshare.local`,
+the same way printers do. If two computers on one network run LocalShare, give
+each a different `localName`.
+
+**Without `:8080`.** Browsers hide the port only when it is 80, and Linux does
+not let a normal user open port 80. To allow it:
+
+1. Let Node.js use low ports (repeat this after updating Node.js):
+
+   ```sh
+   sudo setcap 'cap_net_bind_service=+ep' "$(readlink -f "$(which node)")"
+   ```
+
+2. Start on port 80, or set `"port": 80` in `config.json`:
+
+   ```sh
+   PORT=80 npm start
+   ```
+
+The address is then `http://localshare.local`.
 
 ---
 
@@ -270,6 +300,7 @@ Where things are:
 | `server/hub.js` | Live updates over WebSocket. |
 | `server/channels.js` | Who may see which feed. |
 | `server/files.js` | File names, types and previews. |
+| `server/localname.js` | Announces the `localshare.local` name on the network. |
 | `server/cli.js` | The admin tool. |
 | `public/` | The page: plain HTML, CSS and JavaScript, no build step. |
 | `test/` | Server tests. |

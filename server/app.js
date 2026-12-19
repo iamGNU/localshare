@@ -124,6 +124,7 @@ export function createApp(overrides = {}) {
   const adminToken = crypto.randomBytes(24).toString('hex');
   fs.writeFileSync(path.join(config.dataDir, 'admin-token'), adminToken, { mode: 0o600 });
 
+  let announcedName = null; // "<name>.local" once the network has been told about it
   const pending = new Map(); // upload id -> upload in progress
   const pinDeviceLimit = new FailureLimiter(5, 60_000);
   const pinRoomLimit = new FailureLimiter(20, 10 * 60_000);
@@ -350,7 +351,7 @@ export function createApp(overrides = {}) {
         maxFileSize: config.maxFileSize,
         maxFilesPerShare: config.maxFilesPerShare,
         expiryOptions: Object.keys(EXPIRY),
-        lanUrls: await lanUrls(port),
+        lanUrls: await lanUrls(port, announcedName),
       },
       ...snapshot(device),
     });
@@ -864,6 +865,10 @@ export function createApp(overrides = {}) {
     hub,
     config,
     sweep,
+    /** Call once the local name is being announced, so the page offers it. */
+    setAnnouncedName(name) {
+      announcedName = name;
+    },
     /** Starts listening and resolves to the port in use. */
     listen() {
       return new Promise((resolve, reject) => {
